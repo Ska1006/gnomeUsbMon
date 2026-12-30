@@ -4,6 +4,11 @@
     <value nick="icon-only" value="0"/>
     <value nick="icon-watts" value="1"/>
     <value nick="icon-watts-percent" value="2"/>
+    <value nick="icon-percent" value="3"/>
+    <value nick="icon-rate" value="4"/>
+    <value nick="icon-rate-percent" value="5"/>
+    <value nick="icon-watts-rate" value="6"/>
+    <value nick="icon-watts-rate-percent" value="7"/>
   </enum>
   <enum id="org.gnome.shell.extensions.gnome-usb-mon.usb-list-mode">
     <value nick="off" value="0"/>
@@ -14,12 +19,22 @@
     <value nick="all" value="1"/>
   </enum>
 
+  <enum id="org.gnome.shell.extensions.gnome-usb-mon.panel-watt-digits">
+    <value nick="integer" value="0"/>
+    <value nick="one" value="1"/>
+    <value nick="two" value="2"/>
+  </enum>
+
   <schema id="org.gnome.shell.extensions.gnome-usb-mon"
           path="/org/gnome/shell/extensions/gnome-usb-mon/">
     <key name="panel-mode" enum="org.gnome.shell.extensions.gnome-usb-mon.panel-mode">
       <default>'icon-watts'</default>
       <summary>Panel display mode</summary>
       <description>What the top-bar indicator shows.</description>
+    </key>
+    <key name="panel-watt-digits" enum="org.gnome.shell.extensions.gnome-usb-mon.panel-watt-digits">
+      <default>'one'</default>
+      <summary>Decimal places for watts on the panel</summary>
     </key>
     <key name="hide-when-idle" type="b">
       <default>true</default>

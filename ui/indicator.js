@@ -1,3 +1,4 @@
+import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
@@ -5,8 +6,9 @@ import Clutter from 'gi://Clutter';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {watts, volts, amps, milliamps, roleLabel} from '../lib/format.js';
 import {readAllPorts, readPartnerPdos, pdoMaxWatts, activePdoIndex} from '../lib/pd.js';
-import {readUcsiSources, readBattery, acOnline, resetCaches} from '../lib/power.js';
+import {readUcsiSources, readBattery, acOnline, resetCaches, panelReadings, batteryIconName, powerSummary} from '../lib/power.js';
 import {listUsbDevices, isIgnored, usbIconName} from '../lib/usb.js';
 import {UdevMonitor} from '../lib/udev.js';
 import {Notifier} from '../lib/notifier.js';
@@ -14,7 +16,7 @@ import {Notifier} from '../lib/notifier.js';
 import * as ExtMod from 'resource:///org/gnome/shell/extensions/extension.js';
 const _ = ExtMod.gettext ?? (s => s);
 
-// poll interval while charging, seconds
+// Poll live readings only while visible.
 const POLL_SECONDS = 2;
 
 export const Indicator = GObject.registerClass(
@@ -27,7 +29,8 @@ class UsbPdIndicator extends PanelMenu.Button {
         this._timerId = 0;
         this._coalesceId = 0;
         this._refreshBusy = false;
-        this._refreshPending = false;
+        this._destroyed = false;
+        this._fullRefreshNeeded = false;
         this._snapshot = null;
         this._usbSig = null;
         this._portSig = null;
@@ -37,19 +40,14 @@ class UsbPdIndicator extends PanelMenu.Button {
 
         this._notifier = new Notifier();
 
-        this._box = new St.BoxLayout({style_class: 'panel-status-indicators-box'});
-        this._icon = new St.Icon({
-            icon_name: 'media-removable-symbolic',
-            style_class: 'system-status-icon',
+        this._lightningIcon = new Gio.FileIcon({
+            file: extension.dir.resolve_relative_path('ui/lightning-symbolic.svg'),
         });
-        this._label = new St.Label({
-            text: '',
-            y_align: Clutter.ActorAlign.CENTER,
-            visible: false,
-        });
-        this._box.add_child(this._icon);
-        this._box.add_child(this._label);
-        this.add_child(this._box);
+        const panel = new St.BoxLayout({style_class: 'umon-panel'});
+        this._sourceGroup = this._createPanelGroup(panel, 'media-removable-symbolic');
+        this._batteryGroup = this._createPanelGroup(panel, 'battery-symbolic');
+        this._batteryGroup.box.visible = false;
+        this.add_child(panel);
 
         this._header = new PopupMenu.PopupImageMenuItem('USB & PD Monitor',
             'media-removable-symbolic', {reactive: false});
@@ -80,7 +78,9 @@ class UsbPdIndicator extends PanelMenu.Button {
         }, this);
 
         this._udev = new UdevMonitor();
-        this._udev.connectObject('changed', () => this._scheduleRefresh(), this);
+        this._udev.connectObject('changed', (_monitor, action, subsystem) => {
+            this._scheduleRefresh(subsystem !== 'power_supply' || action !== 'change');
+        }, this);
 
         this._settings.connectObject('changed', () => {
             if (this._timerId) {
@@ -96,60 +96,94 @@ class UsbPdIndicator extends PanelMenu.Button {
         this.refresh();
     }
 
-    _scheduleRefresh() {
-        // coalesce udev event bursts into one refresh
-        if (this._coalesceId)
+    _createPanelGroup(panel, iconName) {
+        const box = new St.BoxLayout({style_class: 'panel-status-indicators-box'});
+        const icon = new St.Icon({icon_name: iconName, style_class: 'system-status-icon'});
+        const label = new St.Label({
+            style_class: 'umon-reading',
+            y_align: Clutter.ActorAlign.CENTER,
+            visible: false,
+        });
+        box.add_child(icon);
+        box.add_child(label);
+        panel.add_child(box);
+        return {box, icon, label};
+    }
+
+    _scheduleRefresh(full) {
+        this._fullRefreshNeeded ||= full;
+        if (this._coalesceId || this._destroyed)
             return;
         this._coalesceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
             this._coalesceId = 0;
-            this.refresh();
+            this.refresh(this._fullRefreshNeeded);
             return GLib.SOURCE_REMOVE;
         });
     }
 
-    async refresh() {
-        // don't drop an overlapping call — mark pending and re-run after
+    async refresh(full = true, panelOnly = false) {
+        if (this._destroyed)
+            return;
         if (this._refreshBusy) {
-            this._refreshPending = true;
+            this._scheduleRefresh(full);
             return;
         }
         this._refreshBusy = true;
+        full ||= !this._snapshot;
+        if (full)
+            this._fullRefreshNeeded = false;
         try {
-            const ports = await readAllPorts();
-            const pdoMap = {};
-            await Promise.all(ports.filter(p => p.partner).map(async p => {
-                pdoMap[p.name] = await readPartnerPdos(p.name);
-            }));
+            const mode = this._settings.get_string('panel-mode');
+            const minimal = panelOnly && !full;
             const [sources, battery, ac] = await Promise.all([
-                readUcsiSources(),
-                readBattery(),
-                acOnline(),
+                minimal && !mode.includes('-watts') ? this._snapshot.sources : readUcsiSources(),
+                minimal && !mode.includes('-rate') && !mode.includes('-percent')
+                    ? this._snapshot.battery : readBattery(),
+                minimal ? this._snapshot.ac : acOnline(),
             ]);
-            this._snapshot = {ports, pdoMap, sources, battery, ac};
-            this._render();
+            if (this._destroyed)
+                return;
+
+            // Some controllers signal a new contract only through power_supply.
+            if (!full) {
+                const onlinePorts = list => list.filter(s => s.online).map(s => s.portIndex).join(',');
+                full = onlinePorts(sources) !== onlinePorts(this._snapshot.sources);
+            }
+            if (full) {
+                const ports = await readAllPorts();
+                if (this._destroyed)
+                    return;
+                const pdoMap = {};
+                await Promise.all(ports.filter(p => p.partner).map(async p => {
+                    pdoMap[p.name] = await readPartnerPdos(p.name, _);
+                }));
+                if (this._destroyed)
+                    return;
+                const usbAll = listUsbDevices(this._udev.client, _);
+                this._snapshot = {ports, pdoMap, usbAll, sources, battery, ac};
+            } else {
+                Object.assign(this._snapshot, {sources, battery, ac});
+            }
+            this._render(full);
             this._ensurePolling();
         } catch (e) {
             console.error(`gnome-usb-mon: refresh failed: ${e}`);
         } finally {
             this._refreshBusy = false;
-            if (this._refreshPending) {
-                this._refreshPending = false;
-                this._scheduleRefresh();
-            }
         }
     }
 
-    _render() {
+    _render(full = true) {
         if (!this._snapshot)
             return;
-        const {ports, pdoMap, sources, battery, ac} = this._snapshot;
+        const {ports, pdoMap, usbAll, sources, battery, ac} = this._snapshot;
 
         const onlineSources = sources.filter(s => s.online);
-        const chargerWatts = onlineSources.reduce((a, s) => a + (s.watts ?? 0), 0);
+        const chargerWatts = onlineSources.length && onlineSources.every(s => s.watts != null)
+            ? onlineSources.reduce((a, s) => a + s.watts, 0) : null;
         this._chargerActive = onlineSources.length > 0;
         const hasPartner = ports.some(p => p.partner);
 
-        const usbAll = this._udev?.client ? listUsbDevices(this._udev.client) : [];
         const ignore = this._settings.get_strv('hide-ignore-list');
         const externalUsb = usbAll.filter(d => d.external && !isIgnored(d, ignore));
 
@@ -165,37 +199,46 @@ class UsbPdIndicator extends PanelMenu.Button {
             iconName = 'ac-adapter-symbolic';              // external power, no PD contract
         else
             iconName = 'media-removable-symbolic';
-        this._icon.icon_name = iconName;
         if (this._header.setIcon)
             this._header.setIcon(iconName);
 
         const mode = this._settings.get_string('panel-mode');
-        let panelTxt = '';
-        if (mode !== 'icon-only' && this._chargerActive) {
-            panelTxt = `${Math.round(chargerWatts)}W`;
-            if (mode === 'icon-watts-percent' && battery?.capacity != null)
-                panelTxt += ` ${battery.capacity}%`;
-        }
-        this._label.text = panelTxt;
-        this._label.visible = panelTxt.length > 0;
+        const digits = this._settings.get_enum('panel-watt-digits');
+        const {pdText, batteryText} = panelReadings(mode, battery, chargerWatts, _, digits);
+        const source = this._sourceGroup;
+        source.box.visible = !!pdText || !batteryText;
+        if (pdText)
+            source.icon.gicon = this._lightningIcon;
+        else
+            source.icon.icon_name = iconName;
+        source.label.text = pdText;
+        source.label.visible = !!pdText;
+
+        const batteryGroup = this._batteryGroup;
+        batteryGroup.box.visible = !!batteryText;
+        batteryGroup.icon.icon_name = batteryIconName(battery);
+        batteryGroup.label.text = batteryText;
+        batteryGroup.label.visible = !!batteryText;
 
         const hasExternal = this._chargerActive || hasPartner || externalUsb.length > 0;
         const hide = this._settings.get_boolean('hide-when-idle') && !hasExternal;
         this.container.visible = !hide;
 
-        this._header.label.text = this._headerText(chargerWatts, battery);
-        this._renderPorts(ports, pdoMap, sources);
-        this._renderUsb(usbAll);
+        this._header.label.text = powerSummary(battery, ac || this._chargerActive, chargerWatts, _);
+        if (full || this.menu.isOpen)
+            this._renderPorts(ports, pdoMap, sources);
+        if (full)
+            this._renderUsb(usbAll);
     }
 
     _portTitle(p, src) {
-        const pr = p.powerRole.active ?? '?';
-        const dr = p.dataRole.active ?? '?';
+        const pr = roleLabel(p.powerRole.active, _);
+        const dr = roleLabel(p.dataRole.active, _);
         let t = `USB-C ${p.name}  [${pr}/${dr}]`;
         if (src && src.volts != null && src.amps != null)
-            t += `  ${src.volts.toFixed(1)}V·${src.amps.toFixed(2)}A·${Math.round(src.watts)}W`;
+            t += `  ${volts(src.volts, _)} · ${amps(src.amps, _)} · ${watts(src.watts, _)}`;
         else
-            t += p.partner ? `  ${_('connected')}` : '  idle';
+            t += p.partner ? `  ${_('connected')}` : `  ${_('idle')}`;
         return t;
     }
 
@@ -212,7 +255,7 @@ class UsbPdIndicator extends PanelMenu.Button {
             return [p.name, p.powerRole.active, p.dataRole.active, p.partner, online, pdoLabels];
         }));
         if (sig === this._portSig) {
-            this._updatePortLabels(ports, sources);
+            this._updatePortLabels(ports, pdoMap, sources);
             return;
         }
         this._portSig = sig;
@@ -226,31 +269,51 @@ class UsbPdIndicator extends PanelMenu.Button {
             const pdos = pdoMap[p.name] ?? [];
             const icon = this._portIcon(p, src);
 
+            const pdoItems = [];
             let item;
             if (showPdo && p.partner && pdos.length) {
                 item = new PopupMenu.PopupSubMenuMenuItem(title, true);
                 item.icon.icon_name = icon;
-                const negV = src?.volts ?? null;
-                const activeIdx = activePdoIndex(pdos, negV);
-                pdos.forEach((pdo, i) => {
-                    const lbl = pdo.label + (i === activeIdx ? `  ← ${_('active')}` : '');
-                    item.menu.addMenuItem(new PopupMenu.PopupMenuItem(lbl, {reactive: false}));
-                });
+                const maxWatts = pdoMaxWatts(pdos.filter(pdo => pdo.type === 'fixed_supply'));
+                if (maxWatts > 0) {
+                    const maximum = `${_('Max fixed PDO')}: ${watts(maxWatts, _)}`;
+                    item.menu.addMenuItem(new PopupMenu.PopupMenuItem(maximum, {reactive: false}));
+                }
+                for (const pdo of pdos) {
+                    const entry = new PopupMenu.PopupMenuItem(pdo.label, {reactive: false});
+                    item.menu.addMenuItem(entry);
+                    pdoItems.push(entry);
+                }
             } else {
                 item = new PopupMenu.PopupImageMenuItem(title, icon, {reactive: false});
             }
             this._portSection.addMenuItem(item);
-            this._portRows.push({item, portName: p.name, idx});
+            const row = {item, portName: p.name, idx, pdoItems};
+            this._portRows.push(row);
+            this._updateActivePdo(row, pdos, src);
         }
     }
 
-    _updatePortLabels(ports, sources) {
+    _updateActivePdo(row, pdos, src) {
+        if (!row.pdoItems.length)
+            return;
+        const active = activePdoIndex(pdos, src?.volts);
+        if (row.active === active)
+            return;
+        row.active = active;
+        row.pdoItems.forEach((entry, i) => {
+            entry.label.text = pdos[i].label + (i === active ? `  ← ${_('active')}` : '');
+        });
+    }
+
+    _updatePortLabels(ports, pdoMap, sources) {
         for (const row of this._portRows) {
             const p = ports.find(pp => pp.name === row.portName);
             if (!p)
                 continue;
             const src = sources.find(s => s.portIndex === row.idx && s.online);
             row.item.label.text = this._portTitle(p, src);
+            this._updateActivePdo(row, pdoMap[p.name], src);
         }
     }
 
@@ -270,7 +333,7 @@ class UsbPdIndicator extends PanelMenu.Button {
         const shown = scope === 'all' ? usbAll : usbAll.filter(d => d.external);
         this._usbTitle.label.text = `${_('USB devices')} (${shown.length})`;
 
-        const sig = JSON.stringify(shown.map(d => [d.name, d.vidpid]));
+        const sig = JSON.stringify(shown);
         if (sig === this._usbSig)
             return;
         this._usbSig = sig;
@@ -296,18 +359,25 @@ class UsbPdIndicator extends PanelMenu.Button {
     _buildUsbItem(dev) {
         const item = new PopupMenu.PopupSubMenuMenuItem(`${dev.title}   ${dev.speed}`, true);
         item.icon.icon_name = usbIconName(dev.classHex);
-        const add = (k, v) => {
-            if (v != null && v !== '')
-                item.menu.addMenuItem(new PopupMenu.PopupMenuItem(`${k}: ${v}`, {reactive: false}));
+        const add = (k, v, copy = false) => {
+            if (v == null || v === '')
+                return;
+            const entry = new PopupMenu.PopupMenuItem(`${k}: ${v}`, {reactive: copy});
+            if (copy) {
+                entry.add_child(new St.Icon({icon_name: 'edit-copy-symbolic', style_class: 'popup-menu-icon'}));
+                entry.connect('activate', () => St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, v));
+            }
+            item.menu.addMenuItem(entry);
         };
-        add('VID:PID', dev.vidpid);
+        add('VID:PID', dev.vidpid, true);
         add(_('Class'), dev.className);
         add(_('Speed'), dev.speed);
-        add(_('Max current'), dev.maxPower);
+        add(_('Max current'), milliamps(dev.maxPower, _));
         add(_('Driver'), dev.driver);
-        add('Serial', dev.serial);
+        add(_('Serial'), dev.serial, true);
         add(_('Port'), dev.name);
-        add(_('Type'), dev.removable);
+        add(_('Type'), dev.removable === 'fixed' ? _('Built-in')
+            : dev.external ? _('Removable') : _('Unknown'));
         return item;
     }
 
@@ -316,8 +386,8 @@ class UsbPdIndicator extends PanelMenu.Button {
         for (const s of onlineSources) {
             const port = `port${s.portIndex}`;
             const maxW = pdoMaxWatts(pdoMap[port] ?? []);
-            const w = maxW > 0 ? maxW : (s.watts ?? 0);
-            curCharger.set(s.portIndex, `${Math.round(w)}W`);
+            const w = maxW > 0 ? maxW : s.watts;
+            curCharger.set(s.portIndex, w == null ? '' : ` · ${watts(w, _)}`);
         }
         const curUsb = new Map(usbAll.map(d => [d.name, d]));
 
@@ -327,7 +397,7 @@ class UsbPdIndicator extends PanelMenu.Button {
                 for (const [idx, lbl] of curCharger) {
                     if (!this._prevCharger.has(idx))
                         this._notifier.notify(_('Charger connected'),
-                            `${_('Port')} ${idx} · ${lbl}`, 'battery-full-charging-symbolic');
+                            `${_('Port')} ${idx}${lbl}`, 'battery-full-charging-symbolic');
                 }
                 for (const idx of this._prevCharger.keys()) {
                     if (!curCharger.has(idx))
@@ -351,32 +421,15 @@ class UsbPdIndicator extends PanelMenu.Button {
         this._prevUsb = curUsb;
     }
 
-    _headerText(chargerWatts, battery) {
-        if (this._chargerActive) {
-            const pd = `PD ${chargerWatts.toFixed(0)}W`; // contract ceiling, not a live measurement
-            let s = battery?.charging ? _('Charging') : _('Powered');
-            if (battery?.capacity != null)
-                s += ` · ${battery.capacity}%`;
-            return `${s} · ${pd}`;
-        }
-        if (battery) {
-            const state = battery.discharging ? _('Discharging')
-                : battery.charging ? _('Charging')
-                : (battery.status ?? '');
-            let s = `${_('Battery')}: ${state}`;
-            if (battery.capacity != null)
-                s += ` · ${battery.capacity}%`;
-            return s;
-        }
-        return _('No external power');
-    }
-
     _ensurePolling() {
-        // poll only while charging (live watts); udev catches structural changes
-        const need = this._chargerActive;
+        const mode = this._settings.get_string('panel-mode');
+        const showContract = this._chargerActive && mode.includes('-watts');
+        const showRate = this._snapshot?.battery && mode.includes('-rate');
+        const need = this.menu.isOpen || (this.container.visible && (showContract || showRate));
         if (need && !this._timerId) {
             this._timerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, POLL_SECONDS, () => {
-                this.refresh();
+                if (!this._refreshBusy && !this._coalesceId)
+                    this.refresh(false, !this.menu.isOpen);
                 return GLib.SOURCE_CONTINUE;
             });
         } else if (!need && this._timerId) {
@@ -386,6 +439,7 @@ class UsbPdIndicator extends PanelMenu.Button {
     }
 
     destroy() {
+        this._destroyed = true;
         if (this._timerId) {
             GLib.Source.remove(this._timerId);
             this._timerId = 0;

@@ -1,7 +1,7 @@
 # Simplified Chinese translation for gnome-usb-mon.
 msgid ""
 msgstr ""
-"Project-Id-Version: gnome-usb-mon 1.0\n"
+"Project-Id-Version: gnome-usb-mon 1.3\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: 2026-07-22\n"
 "Last-Translator: \n"
@@ -61,7 +61,7 @@ msgid "External only"
 msgstr "仅外部"
 
 msgid "External (removable) only, or all devices"
-msgstr "仅外部（removable）或全部设备"
+msgstr "仅外部（可移除）设备或所有设备"
 
 msgid "General"
 msgstr "常规"
@@ -74,12 +74,6 @@ msgstr "空闲时隐藏"
 
 msgid "Icon only"
 msgstr "仅图标"
-
-msgid "Icon + watts + %"
-msgstr "图标 + 瓦特 + %"
-
-msgid "Icon + watts"
-msgstr "图标 + 瓦特"
 
 msgid "Ignore for auto-hide"
 msgstr "自动隐藏时忽略"
@@ -116,9 +110,6 @@ msgstr "PD 充电器插入/拔出"
 
 msgid "PDO profiles"
 msgstr "PDO 配置"
-
-msgid "Plug a device and reopen settings"
-msgstr "插入设备后重新打开设置"
 
 msgid "Port"
 msgstr "端口"
@@ -158,3 +149,148 @@ msgstr "USB 列表"
 
 msgid "What to show in the top bar"
 msgstr "顶栏显示内容"
+
+msgid "Battery power (±W)"
+msgstr "电池功率 (±W)"
+
+msgid "idle"
+msgstr "空闲"
+
+msgid "Max fixed PDO"
+msgstr "最大固定 PDO 功率"
+
+msgid "Serial"
+msgstr "序列号"
+
+msgid "Built-in"
+msgstr "内置"
+
+msgid "Removable"
+msgstr "可移除"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "Full"
+msgstr "已充满"
+
+msgid "Not charging"
+msgstr "未充电"
+
+msgid "Per interface"
+msgstr "按接口"
+
+msgid "Audio"
+msgstr "音频"
+
+msgid "Communications"
+msgstr "通信"
+
+msgid "Physical"
+msgstr "物理"
+
+msgid "Image"
+msgstr "图像"
+
+msgid "Printer"
+msgstr "打印机"
+
+msgid "Mass Storage"
+msgstr "大容量存储"
+
+msgid "Hub"
+msgstr "集线器"
+
+msgid "Smart Card"
+msgstr "智能卡"
+
+msgid "Content Security"
+msgstr "内容保护"
+
+msgid "Video"
+msgstr "视频"
+
+msgid "Healthcare"
+msgstr "医疗保健"
+
+msgid "Audio/Video"
+msgstr "音频/视频"
+
+msgid "Billboard"
+msgstr "公告牌"
+
+msgid "Diagnostic"
+msgstr "诊断"
+
+msgid "Wireless"
+msgstr "无线"
+
+msgid "Misc"
+msgstr "其他"
+
+msgid "App Specific"
+msgstr "应用专用"
+
+msgid "Vendor Specific"
+msgstr "厂商专用"
+
+msgid "PD (W)"
+msgstr "PD (W)"
+
+msgid "PD (W) + %"
+msgstr "PD (W) + %"
+
+msgid "Battery (%)"
+msgstr "电池 (%)"
+
+msgid "Battery power (±W) + %"
+msgstr "电池功率 (±W) + %"
+
+msgid "PD (W) + battery power (±W)"
+msgstr "PD (W) + 电池功率 (±W)"
+
+msgid "PD (W) + battery power (±W) + %"
+msgstr "PD (W) + 电池功率 (±W) + %"
+
+msgid "source"
+msgstr "供电"
+
+msgid "sink"
+msgstr "受电"
+
+msgid "host"
+msgstr "主机"
+
+msgid "device"
+msgstr "设备"
+
+#, javascript-format
+msgid "%sW"
+msgstr "%s W"
+
+#, javascript-format
+msgid "%sV"
+msgstr "%s V"
+
+#, javascript-format
+msgid "%sA"
+msgstr "%s A"
+
+#, javascript-format
+msgid "%smA"
+msgstr "%s mA"
+
+msgid "Battery (±W)"
+msgstr "电池 (±W)"
+
+msgid "Battery (±W) + %"
+msgstr "电池 (±W) + %"
+
+msgid "PD + battery"
+msgstr "PD + 电池"
+
+msgid "PD + battery + %"
+msgstr "PD + 电池 + %"
+
+msgid "Wattage precision"
+msgstr "功率（瓦）的小数位数"

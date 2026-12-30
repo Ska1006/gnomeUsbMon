@@ -1,5 +1,7 @@
-// Unit tests for pure functions (no sysfs/GUdev). Run: gjs -m tests/unit-test.js
+// Unit tests with in-memory GSettings (no sysfs/GUdev). Run: make test
 import System from 'system';
+import Gio from 'gi://Gio';
+import {panelReadings, batteryIconName, powerSummary} from '../lib/power.js';
 
 import {parseRole, pdoMaxWatts, activePdoIndex} from '../lib/pd.js';
 import {usbIconName, isIgnored} from '../lib/usb.js';
@@ -43,6 +45,52 @@ eq(isIgnored({vidpid: '1234:5678', classHex: 0x03}, ['1234:5678']), true, 'ignor
 eq(isIgnored({vidpid: '1234:5678', classHex: 0x03}, ['class:03']), true, 'ignore by class');
 eq(isIgnored({vidpid: '1234:5678', classHex: 0x03}, []), false, 'not ignored (empty)');
 eq(isIgnored({vidpid: '1234:5678', classHex: 0x03}, ['9999:0000']), false, 'not ignored (other)');
+
+const battery = {charging: true, capacity: 92, watts: 42};
+const modes = {
+    'icon-only': {pdText: '', batteryText: ''},
+    'icon-watts': {pdText: '\u200745.0W', batteryText: ''},
+    'icon-watts-percent': {pdText: '\u200745.0W', batteryText: '\u200792%'},
+    'icon-percent': {pdText: '', batteryText: '\u200792%'},
+    'icon-rate': {pdText: '', batteryText: '\u2007+42.0W'},
+    'icon-rate-percent': {pdText: '', batteryText: '\u2007+42.0W \u200792%'},
+    'icon-watts-rate': {pdText: '\u200745.0W', batteryText: '\u2007+42.0W'},
+    'icon-watts-rate-percent': {pdText: '\u200745.0W', batteryText: '\u2007+42.0W \u200792%'},
+};
+const schema = Gio.SettingsSchemaSource.new_from_directory('schemas', null, false)
+    .lookup('org.gnome.shell.extensions.gnome-usb-mon', false);
+const settings = new Gio.Settings({settings_schema: schema, backend: Gio.memory_settings_backend_new()});
+for (const [mode, expected] of Object.entries(modes)) {
+    settings.set_string('panel-mode', mode);
+    eq(panelReadings(settings.get_string('panel-mode'), battery, 45), expected, mode);
+}
+eq(panelReadings('icon-rate-percent', {discharging: true, watts: 8.27, capacity: 0}, null),
+    {pdText: '', batteryText: '\u2007\u2007−8.3W \u2007\u20070%'}, 'discharging on battery');
+eq(panelReadings('icon-watts-rate-percent', null, null), {pdText: '', batteryText: ''}, 'no readings');
+eq(panelReadings('icon-watts-rate-percent', {capacity: 100, watts: 5}, null),
+    {pdText: '', batteryText: '100%'}, 'idle battery');
+eq(settings.get_enum('panel-watt-digits'), 1, 'default wattage precision');
+for (const digits of [0, 1, 2]) {
+    settings.set_enum('panel-watt-digits', digits);
+    const widths = new Set();
+    for (const value of [-100, -99.9, -10, -9.99, -0.001, 0, 0.001, 9.9, 10, 100]) {
+        const reading = {discharging: value < 0, charging: value >= 0, watts: value};
+        const {pdText, batteryText} = panelReadings('icon-watts-rate', reading,
+            Math.abs(value), undefined, settings.get_enum('panel-watt-digits'));
+        widths.add([pdText.length, batteryText.length].join('/'));
+        const sign = Math.abs(value) < 0.005 ? '' : value < 0 ? '−' : '+';
+        eq(batteryText.trim(), sign + Math.abs(value).toFixed(digits) + 'W', `rate ${value} digits=${digits}`);
+    }
+    eq(widths.size, 1, `stable widths digits=${digits}`);
+}
+eq(batteryIconName(battery), 'battery-level-90-charging-symbolic', 'charging icon');
+eq(batteryIconName({capacity: 100, charging: true}), 'battery-level-100-charged-symbolic', 'full icon');
+eq(batteryIconName({capacity: 42}), 'battery-level-40-symbolic', 'discharge icon');
+eq(batteryIconName({}), 'battery-symbolic', 'unknown capacity');
+const identity = text => text;
+eq(powerSummary(null, true, null, identity), 'Powered', 'AC without battery');
+eq(powerSummary(null, false, null, identity), 'No external power', 'no AC or battery');
+eq(powerSummary(battery, true, 45, identity), 'Charging · 92% · +42W · PD 45W', 'battery vs PD');
 
 print(failures ? `\n${failures} FAILURE(S)` : '\nALL PASS');
 if (failures)

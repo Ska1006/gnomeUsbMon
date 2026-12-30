@@ -43,6 +43,14 @@ Monitor connected USB devices and USB-C **Power Delivery** chargers: negotiated 
 
 Everything through sysfs (`typec`, `power_supply`) + GUdev — **no root required**. PDO parsing is covered by offline tests on a sysfs fixture.
 
+## Panel
+
+Under **Panel → Display**, choose the icon alone or any combination of three readings. For example, `⚡ 45.0W   🔋 +42.0W 92%` means a 45 W PD contract, 42 W charging the battery and 92% battery capacity. Discharge is negative. Unavailable readings are omitted.
+
+**Wattage precision** sets 0, 1 (default) or 2 decimal places on the panel. The sign column stays reserved at zero.
+
+Turn off **Hide when empty** to see the battery without external devices. Click the VID:PID or serial number in a device submenu to copy it.
+
 ## Install
 
 ```sh

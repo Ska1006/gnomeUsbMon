@@ -1,7 +1,7 @@
 # French translation for gnome-usb-mon.
 msgid ""
 msgstr ""
-"Project-Id-Version: gnome-usb-mon 1.0\n"
+"Project-Id-Version: gnome-usb-mon 1.3\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: 2026-07-22\n"
 "Last-Translator: \n"
@@ -61,7 +61,7 @@ msgid "External only"
 msgstr "Externes uniquement"
 
 msgid "External (removable) only, or all devices"
-msgstr "Externes (removable) uniquement, ou tous les périphériques"
+msgstr "Périphériques externes (amovibles) ou tous les périphériques"
 
 msgid "General"
 msgstr "Général"
@@ -74,12 +74,6 @@ msgstr "Masquer si vide"
 
 msgid "Icon only"
 msgstr "Icône uniquement"
-
-msgid "Icon + watts + %"
-msgstr "Icône + watts + %"
-
-msgid "Icon + watts"
-msgstr "Icône + watts"
 
 msgid "Ignore for auto-hide"
 msgstr "Ignorer pour le masquage automatique"
@@ -116,9 +110,6 @@ msgstr "Branchement/débranchement du chargeur PD"
 
 msgid "PDO profiles"
 msgstr "Profils PDO"
-
-msgid "Plug a device and reopen settings"
-msgstr "Branchez un périphérique et rouvrez les paramètres"
 
 msgid "Port"
 msgstr "Port"
@@ -158,3 +149,148 @@ msgstr "Liste USB"
 
 msgid "What to show in the top bar"
 msgstr "Ce qui est affiché dans la barre supérieure"
+
+msgid "Battery power (±W)"
+msgstr "Puissance batterie (±W)"
+
+msgid "idle"
+msgstr "libre"
+
+msgid "Max fixed PDO"
+msgstr "PDO fixe maximal"
+
+msgid "Serial"
+msgstr "Numéro de série"
+
+msgid "Built-in"
+msgstr "Intégré"
+
+msgid "Removable"
+msgstr "Amovible"
+
+msgid "Unknown"
+msgstr "Inconnu"
+
+msgid "Full"
+msgstr "Charge complète"
+
+msgid "Not charging"
+msgstr "Hors charge"
+
+msgid "Per interface"
+msgstr "Par interface"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Communications"
+msgstr "Communications"
+
+msgid "Physical"
+msgstr "Physique"
+
+msgid "Image"
+msgstr "Image"
+
+msgid "Printer"
+msgstr "Imprimante"
+
+msgid "Mass Storage"
+msgstr "Stockage de masse"
+
+msgid "Hub"
+msgstr "Concentrateur"
+
+msgid "Smart Card"
+msgstr "Carte à puce"
+
+msgid "Content Security"
+msgstr "Protection du contenu"
+
+msgid "Video"
+msgstr "Vidéo"
+
+msgid "Healthcare"
+msgstr "Santé"
+
+msgid "Audio/Video"
+msgstr "Audio/vidéo"
+
+msgid "Billboard"
+msgstr "Billboard"
+
+msgid "Diagnostic"
+msgstr "Diagnostic"
+
+msgid "Wireless"
+msgstr "Sans fil"
+
+msgid "Misc"
+msgstr "Divers"
+
+msgid "App Specific"
+msgstr "Spécifique à l’application"
+
+msgid "Vendor Specific"
+msgstr "Spécifique au fabricant"
+
+msgid "PD (W)"
+msgstr "PD (W)"
+
+msgid "PD (W) + %"
+msgstr "PD (W) + %"
+
+msgid "Battery (%)"
+msgstr "Batterie (%)"
+
+msgid "Battery power (±W) + %"
+msgstr "Puissance batterie (±W) + %"
+
+msgid "PD (W) + battery power (±W)"
+msgstr "PD (W) + puissance batterie (±W)"
+
+msgid "PD (W) + battery power (±W) + %"
+msgstr "PD (W) + puissance batterie (±W) + %"
+
+msgid "source"
+msgstr "source"
+
+msgid "sink"
+msgstr "récepteur"
+
+msgid "host"
+msgstr "hôte"
+
+msgid "device"
+msgstr "périphérique"
+
+#, javascript-format
+msgid "%sW"
+msgstr "%s W"
+
+#, javascript-format
+msgid "%sV"
+msgstr "%s V"
+
+#, javascript-format
+msgid "%sA"
+msgstr "%s A"
+
+#, javascript-format
+msgid "%smA"
+msgstr "%s mA"
+
+msgid "Battery (±W)"
+msgstr "Batterie (±W)"
+
+msgid "Battery (±W) + %"
+msgstr "Batterie (±W) + %"
+
+msgid "PD + battery"
+msgstr "PD + batterie"
+
+msgid "PD + battery + %"
+msgstr "PD + batterie + %"
+
+msgid "Wattage precision"
+msgstr "Décimales en watts"

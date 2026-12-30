@@ -1,7 +1,7 @@
 # Russian translation for gnome-usb-mon.
 msgid ""
 msgstr ""
-"Project-Id-Version: gnome-usb-mon 1.0\n"
+"Project-Id-Version: gnome-usb-mon 1.3\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: 2026-07-22\n"
 "Last-Translator: Ska1006\n"
@@ -28,13 +28,13 @@ msgid "Battery"
 msgstr "Батарея"
 
 msgid "Charger"
-msgstr "Зарядник"
+msgstr "Зарядное устройство"
 
 msgid "Charger connected"
-msgstr "Зарядник подключён"
+msgstr "Зарядное устройство подключено"
 
 msgid "Charger disconnected"
-msgstr "Зарядник отключён"
+msgstr "Зарядное устройство отключено"
 
 msgid "Charging"
 msgstr "Заряд"
@@ -55,31 +55,25 @@ msgid "Driver"
 msgstr "Драйвер"
 
 msgid "External devices that should NOT show the indicator"
-msgstr "Внешние устройства, которые НЕ должны показывать индикатор"
+msgstr "Не показывать индикатор при подключении этих устройств"
 
 msgid "External only"
 msgstr "Только внешние"
 
 msgid "External (removable) only, or all devices"
-msgstr "Только внешние (removable) или все устройства"
+msgstr "Только внешние (съёмные) или все устройства"
 
 msgid "General"
 msgstr "Основное"
 
 msgid "Hide the indicator when there are no external devices"
-msgstr "Прятать индикатор без внешних устройств"
+msgstr "Скрывать индикатор, когда нет внешних устройств"
 
 msgid "Hide when empty"
-msgstr "Скрывать когда пусто"
+msgstr "Скрывать при отсутствии устройств"
 
 msgid "Icon only"
 msgstr "Только иконка"
-
-msgid "Icon + watts + %"
-msgstr "Иконка + ватты + %"
-
-msgid "Icon + watts"
-msgstr "Иконка + ватты"
 
 msgid "Ignore for auto-hide"
 msgstr "Игнорировать для авто-скрытия"
@@ -106,19 +100,16 @@ msgid "Off"
 msgstr "Выкл"
 
 msgid "Other USB devices plug/unplug"
-msgstr "Подключение/отключение прочих USB"
+msgstr "Подключение и отключение USB-устройств"
 
 msgid "Panel"
 msgstr "Панель"
 
 msgid "PD charger plug/unplug"
-msgstr "Подключение/отключение PD-зарядника"
+msgstr "Подключение и отключение зарядного устройства PD"
 
 msgid "PDO profiles"
 msgstr "PDO-профили"
-
-msgid "Plug a device and reopen settings"
-msgstr "Подключите устройство и снова откройте настройки"
 
 msgid "Port"
 msgstr "Порт"
@@ -139,22 +130,167 @@ msgid "Speed"
 msgstr "Скорость"
 
 msgid "Submenu with charger power profiles"
-msgstr "Submenu с профилями питания зарядника"
+msgstr "Подменю с профилями питания зарядного устройства"
 
 msgid "Type"
 msgstr "Тип"
 
 msgid "USB connected"
-msgstr "USB подключено"
+msgstr "USB-устройство подключено"
 
 msgid "USB devices"
-msgstr "USB устройства"
+msgstr "USB-устройства"
 
 msgid "USB disconnected"
-msgstr "USB отключено"
+msgstr "USB-устройство отключено"
 
 msgid "USB list"
-msgstr "Список USB"
+msgstr "Список USB-устройств"
 
 msgid "What to show in the top bar"
-msgstr "Что показывать в топ-баре"
+msgstr "Что показывать на верхней панели"
+
+msgid "Battery power (±W)"
+msgstr "Мощность батареи (±Вт)"
+
+msgid "idle"
+msgstr "свободен"
+
+msgid "Max fixed PDO"
+msgstr "Макс. мощность фиксированного PDO"
+
+msgid "Serial"
+msgstr "Серийный номер"
+
+msgid "Built-in"
+msgstr "Встроенное"
+
+msgid "Removable"
+msgstr "Съёмное"
+
+msgid "Unknown"
+msgstr "Неизвестно"
+
+msgid "Full"
+msgstr "Заряжена"
+
+msgid "Not charging"
+msgstr "Не заряжается"
+
+msgid "Per interface"
+msgstr "По интерфейсу"
+
+msgid "Audio"
+msgstr "Аудио"
+
+msgid "Communications"
+msgstr "Связь"
+
+msgid "Physical"
+msgstr "Физический интерфейс"
+
+msgid "Image"
+msgstr "Изображения"
+
+msgid "Printer"
+msgstr "Принтер"
+
+msgid "Mass Storage"
+msgstr "Накопитель"
+
+msgid "Hub"
+msgstr "Концентратор"
+
+msgid "Smart Card"
+msgstr "Смарт-карта"
+
+msgid "Content Security"
+msgstr "Защита контента"
+
+msgid "Video"
+msgstr "Видео"
+
+msgid "Healthcare"
+msgstr "Медицинское устройство"
+
+msgid "Audio/Video"
+msgstr "Аудио/видео"
+
+msgid "Billboard"
+msgstr "Billboard"
+
+msgid "Diagnostic"
+msgstr "Диагностика"
+
+msgid "Wireless"
+msgstr "Беспроводная связь"
+
+msgid "Misc"
+msgstr "Прочее"
+
+msgid "App Specific"
+msgstr "Специализированное"
+
+msgid "Vendor Specific"
+msgstr "Определяется производителем"
+
+msgid "PD (W)"
+msgstr "PD (Вт)"
+
+msgid "PD (W) + %"
+msgstr "PD (Вт) + %"
+
+msgid "Battery (%)"
+msgstr "Батарея (%)"
+
+msgid "Battery power (±W) + %"
+msgstr "Мощность батареи (±Вт) + %"
+
+msgid "PD (W) + battery power (±W)"
+msgstr "PD (Вт) + мощность батареи (±Вт)"
+
+msgid "PD (W) + battery power (±W) + %"
+msgstr "PD (Вт) + мощность батареи (±Вт) + %"
+
+msgid "source"
+msgstr "источник"
+
+msgid "sink"
+msgstr "потребитель"
+
+msgid "host"
+msgstr "хост"
+
+msgid "device"
+msgstr "устройство"
+
+#, javascript-format
+msgid "%sW"
+msgstr "%s Вт"
+
+#, javascript-format
+msgid "%sV"
+msgstr "%s В"
+
+#, javascript-format
+msgid "%sA"
+msgstr "%s А"
+
+#, javascript-format
+msgid "%smA"
+msgstr "%s мА"
+
+msgid "Battery (±W)"
+msgstr "Батарея (±Вт)"
+
+msgid "Battery (±W) + %"
+msgstr "Батарея (±Вт) + %"
+
+msgid "PD + battery"
+msgstr "PD + батарея"
+
+msgid "PD + battery + %"
+msgstr "PD + батарея + %"
+
+msgid "Wattage precision"
+msgstr "Знаков после запятой в ваттах"

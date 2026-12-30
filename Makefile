@@ -6,7 +6,7 @@ FILES = metadata.json extension.js prefs.js stylesheet.css lib ui schemas locale
 LOCALES = $(wildcard po/*.po)
 MO = $(patsubst po/%.po,locale/%/LC_MESSAGES/$(DOMAIN).mo,$(LOCALES))
 
-.PHONY: all schemas mo install uninstall enable disable reload-nested pack test lint pot clean
+.PHONY: all schemas mo install uninstall enable disable reload-nested pack test lint pot check-i18n clean
 
 all: schemas mo
 
@@ -20,7 +20,7 @@ mo: $(MO)
 
 locale/%/LC_MESSAGES/$(DOMAIN).mo: po/%.po
 	mkdir -p $(dir $@)
-	msgfmt $< -o $@
+	msgfmt --check $< -o $@
 
 install: schemas mo
 	rm -rf "$(INSTALL_DIR)"
@@ -39,10 +39,11 @@ uninstall:
 	rm -rf "$(INSTALL_DIR)"
 
 # Офлайн-тесты: парсинг PD/PSY на фикстуре + юнит чистых функций.
-test:
+test: schemas
 	bash fixtures/gen.sh
-	GNOME_USB_MON_SYSFS_ROOT=fixtures/charger-100w gjs -m tests/pdo-test.js
-	gjs -m tests/unit-test.js
+	LC_ALL=C GNOME_USB_MON_SYSFS_ROOT=fixtures/charger-100w gjs -m tests/pdo-test.js
+	LC_ALL=C gjs -m tests/unit-test.js
+	gjs -m tests/hotplug-test.js
 
 lint:
 	npx eslint .
@@ -50,11 +51,18 @@ lint:
 # Извлечь переводимые строки (_()) в po/gnome-usb-mon.pot.
 pot:
 	mkdir -p po
-	xgettext --from-code=UTF-8 --language=JavaScript --keyword=_ \
-		--package-name=gnome-usb-mon --package-version=1.2 \
+	xgettext --from-code=UTF-8 --language=JavaScript --keyword=_ --keyword=N_ \
+		--package-name=gnome-usb-mon --package-version=1.3 \
 		-o po/gnome-usb-mon.pot \
-		extension.js prefs.js ui/indicator.js
+		extension.js prefs.js ui/*.js lib/*.js
 	@echo "pot → po/gnome-usb-mon.pot"
+
+# Проверяем полноту каждого перевода и загрузку каталога из GJS.
+check-i18n: mo
+	@set -e; for catalog in $(LOCALES); do \
+		msgcmp "$$catalog" po/gnome-usb-mon.pot; \
+	done
+	LC_ALL=ru_RU.UTF-8 LANGUAGE=ru gjs -m tests/i18n-test.js
 
 # Тест без перелогина: вложенный shell (Wayland).
 reload-nested: install

@@ -6,209 +6,389 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: gnome-usb-mon 1.0\n"
+"Project-Id-Version: gnome-usb-mon 1.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-22 01:28+0300\n"
+"POT-Creation-Date: 2026-12-28 17:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: prefs.js:50
+#: prefs.js:53
 msgid "General"
 msgstr ""
 
-#: prefs.js:56
+#: prefs.js:58
 msgid "Panel"
-msgstr ""
-
-#: prefs.js:59
-msgid "Display"
-msgstr ""
-
-#: prefs.js:59
-msgid "What to show in the top bar"
 msgstr ""
 
 #: prefs.js:62
 msgid "Icon only"
 msgstr ""
 
-#: prefs.js:62
-msgid "Icon + watts"
+#: prefs.js:62 prefs.js:74
+msgid "What to show in the top bar"
 msgstr ""
 
-#: prefs.js:62
-msgid "Icon + watts + %"
-msgstr ""
-
-#: prefs.js:64
-msgid "Hide when empty"
+#: prefs.js:63
+msgid "PD (W)"
 msgstr ""
 
 #: prefs.js:64
-msgid "Hide the indicator when there are no external devices"
+msgid "PD (W) + %"
+msgstr ""
+
+#: prefs.js:65
+msgid "Battery (%)"
+msgstr ""
+
+#: prefs.js:66
+msgid "Battery (±W)"
+msgstr ""
+
+#: prefs.js:66
+msgid "Battery power (±W)"
+msgstr ""
+
+#: prefs.js:67
+msgid "Battery (±W) + %"
+msgstr ""
+
+#: prefs.js:67
+msgid "Battery power (±W) + %"
 msgstr ""
 
 #: prefs.js:68
-msgid "USB list"
+msgid "PD + battery"
+msgstr ""
+
+#: prefs.js:68
+msgid "PD (W) + battery power (±W)"
+msgstr ""
+
+#: prefs.js:69
+msgid "PD + battery + %"
+msgstr ""
+
+#: prefs.js:69
+msgid "PD (W) + battery power (±W) + %"
 msgstr ""
 
 #: prefs.js:71
-msgid "Show list"
+msgid "Display"
 msgstr ""
 
-#: prefs.js:74
-msgid "Basic"
-msgstr ""
-
-#: prefs.js:74
-msgid "Off"
-msgstr ""
-
-#: prefs.js:76
-msgid "Scope"
-msgstr ""
-
-#: prefs.js:76
-msgid "External (removable) only, or all devices"
-msgstr ""
-
-#: prefs.js:79
-msgid "External only"
-msgstr ""
-
-#: prefs.js:79
-msgid "All"
-msgstr ""
-
-#: prefs.js:82
-msgid "Notifications"
+#: prefs.js:80
+msgid "Wattage precision"
 msgstr ""
 
 #: prefs.js:84
-msgid "Charger"
+msgid "Hide when empty"
 msgstr ""
 
 #: prefs.js:84
-msgid "PD charger plug/unplug"
+msgid "Hide the indicator when there are no external devices"
 msgstr ""
 
-#: prefs.js:86 ui/indicator.js:69 ui/indicator.js:288
-msgid "USB devices"
-msgstr ""
-
-#: prefs.js:86
-msgid "Other USB devices plug/unplug"
+#: prefs.js:87
+msgid "USB list"
 msgstr ""
 
 #: prefs.js:90
-msgid "Advanced"
+msgid "Show list"
 msgstr ""
 
-#: prefs.js:92
-msgid "PDO profiles"
+#: prefs.js:93
+msgid "Basic"
 msgstr ""
 
-#: prefs.js:92
-msgid "Submenu with charger power profiles"
+#: prefs.js:93
+msgid "Off"
 msgstr ""
 
-#: prefs.js:101
-msgid "Ignore for auto-hide"
+#: prefs.js:95
+msgid "Scope"
+msgstr ""
+
+#: prefs.js:95
+msgid "External (removable) only, or all devices"
+msgstr ""
+
+#: prefs.js:98
+msgid "External only"
+msgstr ""
+
+#: prefs.js:98
+msgid "All"
+msgstr ""
+
+#: prefs.js:100
+msgid "Notifications"
 msgstr ""
 
 #: prefs.js:102
-msgid "External devices that should NOT show the indicator"
+msgid "Charger"
 msgstr ""
 
-#: prefs.js:116
-msgid "No external devices"
+#: prefs.js:102
+msgid "PD charger plug/unplug"
+msgstr ""
+
+#: prefs.js:104 ui/indicator.js:62 ui/indicator.js:334
+msgid "USB devices"
+msgstr ""
+
+#: prefs.js:104
+msgid "Other USB devices plug/unplug"
+msgstr ""
+
+#: prefs.js:107
+msgid "Advanced"
+msgstr ""
+
+#: prefs.js:109
+msgid "PDO profiles"
+msgstr ""
+
+#: prefs.js:109
+msgid "Submenu with charger power profiles"
 msgstr ""
 
 #: prefs.js:117
-msgid "Plug a device and reopen settings"
+msgid "Ignore for auto-hide"
 msgstr ""
 
-#: ui/indicator.js:76
+#: prefs.js:118
+msgid "External devices that should NOT show the indicator"
+msgstr ""
+
+#: prefs.js:133
+msgid "No external devices"
+msgstr ""
+
+#: ui/indicator.js:69
 msgid "Settings"
 msgstr ""
 
-#: ui/indicator.js:215
+#: ui/indicator.js:241
 msgid "connected"
 msgstr ""
 
-#: ui/indicator.js:253
+#: ui/indicator.js:241
+msgid "idle"
+msgstr ""
+
+#: ui/indicator.js:279
+msgid "Max fixed PDO"
+msgstr ""
+
+#: ui/indicator.js:305
 msgid "active"
 msgstr ""
 
-#: ui/indicator.js:297
+#: ui/indicator.js:343
 msgid "no external devices"
 msgstr ""
 
-#: ui/indicator.js:297
+#: ui/indicator.js:343
 msgid "no devices"
 msgstr ""
 
-#: ui/indicator.js:321
+#: ui/indicator.js:373
 msgid "Class"
 msgstr ""
 
-#: ui/indicator.js:322
+#: ui/indicator.js:374
 msgid "Speed"
 msgstr ""
 
-#: ui/indicator.js:323
+#: ui/indicator.js:375
 msgid "Max current"
 msgstr ""
 
-#: ui/indicator.js:324
+#: ui/indicator.js:376
 msgid "Driver"
 msgstr ""
 
-#: ui/indicator.js:326 ui/indicator.js:347 ui/indicator.js:352
+#: ui/indicator.js:377
+msgid "Serial"
+msgstr ""
+
+#: ui/indicator.js:378 ui/indicator.js:400 ui/indicator.js:405
 msgid "Port"
 msgstr ""
 
-#: ui/indicator.js:327
+#: ui/indicator.js:379
 msgid "Type"
 msgstr ""
 
-#: ui/indicator.js:346
-msgid "Charger connected"
-msgstr ""
-
-#: ui/indicator.js:351
-msgid "Charger disconnected"
-msgstr ""
-
-#: ui/indicator.js:358
-msgid "USB connected"
-msgstr ""
-
-#: ui/indicator.js:363
-msgid "USB disconnected"
-msgstr ""
-
-#: ui/indicator.js:374 ui/indicator.js:381
-msgid "Charging"
-msgstr ""
-
-#: ui/indicator.js:374
-msgid "Powered"
+#: ui/indicator.js:379
+msgid "Built-in"
 msgstr ""
 
 #: ui/indicator.js:380
-msgid "Discharging"
+msgid "Removable"
 msgstr ""
 
-#: ui/indicator.js:383
+#: ui/indicator.js:380
+msgid "Unknown"
+msgstr ""
+
+#: ui/indicator.js:399
+msgid "Charger connected"
+msgstr ""
+
+#: ui/indicator.js:404
+msgid "Charger disconnected"
+msgstr ""
+
+#: ui/indicator.js:411
+msgid "USB connected"
+msgstr ""
+
+#: ui/indicator.js:416
+msgid "USB disconnected"
+msgstr ""
+
+#: lib/format.js:9 lib/format.js:19 lib/format.js:27
+#, javascript-format
+msgid "%sW"
+msgstr ""
+
+#: lib/format.js:32
+#, javascript-format
+msgid "%sV"
+msgstr ""
+
+#: lib/format.js:36
+#, javascript-format
+msgid "%sA"
+msgstr ""
+
+#: lib/format.js:41
+#, javascript-format
+msgid "%smA"
+msgstr ""
+
+#: lib/format.js:46
+msgid "source"
+msgstr ""
+
+#: lib/format.js:47
+msgid "sink"
+msgstr ""
+
+#: lib/format.js:48
+msgid "host"
+msgstr ""
+
+#: lib/format.js:49
+msgid "device"
+msgstr ""
+
+#: lib/pd.js:133 lib/power.js:132
 msgid "Battery"
 msgstr ""
 
-#: ui/indicator.js:388
+#: lib/power.js:128
+msgid "Discharging"
+msgstr ""
+
+#: lib/power.js:129
+msgid "Charging"
+msgstr ""
+
+#: lib/power.js:130
+msgid "Full"
+msgstr ""
+
+#: lib/power.js:131
+msgid "Not charging"
+msgstr ""
+
+#: lib/power.js:132 lib/power.js:140
+msgid "Powered"
+msgstr ""
+
+#: lib/power.js:140
 msgid "No external power"
+msgstr ""
+
+#: lib/usb.js:7
+msgid "Per interface"
+msgstr ""
+
+#: lib/usb.js:8
+msgid "Audio"
+msgstr ""
+
+#: lib/usb.js:9
+msgid "Communications"
+msgstr ""
+
+#: lib/usb.js:11
+msgid "Physical"
+msgstr ""
+
+#: lib/usb.js:12
+msgid "Image"
+msgstr ""
+
+#: lib/usb.js:13
+msgid "Printer"
+msgstr ""
+
+#: lib/usb.js:14
+msgid "Mass Storage"
+msgstr ""
+
+#: lib/usb.js:15
+msgid "Hub"
+msgstr ""
+
+#: lib/usb.js:17
+msgid "Smart Card"
+msgstr ""
+
+#: lib/usb.js:18
+msgid "Content Security"
+msgstr ""
+
+#: lib/usb.js:19
+msgid "Video"
+msgstr ""
+
+#: lib/usb.js:20
+msgid "Healthcare"
+msgstr ""
+
+#: lib/usb.js:21
+msgid "Audio/Video"
+msgstr ""
+
+#: lib/usb.js:22
+msgid "Billboard"
+msgstr ""
+
+#: lib/usb.js:23
+msgid "Diagnostic"
+msgstr ""
+
+#: lib/usb.js:24
+msgid "Wireless"
+msgstr ""
+
+#: lib/usb.js:25
+msgid "Misc"
+msgstr ""
+
+#: lib/usb.js:26
+msgid "App Specific"
+msgstr ""
+
+#: lib/usb.js:27
+msgid "Vendor Specific"
 msgstr ""

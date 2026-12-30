@@ -15,3 +15,23 @@
 .umon-section-title:disabled {
     opacity: 0.75;
 }
+
+/* Разделяем показания адаптера и батареи внутри одной кнопки. */
+.umon-panel {
+    spacing: 6px;
+}
+
+/* Место под разряды уже зарезервировано в самой подписи. */
+#panel .panel-button .umon-panel .panel-status-indicators-box {
+    spacing: 1px;
+}
+
+#panel .panel-button .umon-panel .panel-status-indicators-box > .system-status-icon {
+    margin: 0;
+    padding: 0;
+}
+
+/* Одинаковая ширина цифр, знаков и цифровых пробелов на панели. */
+.umon-reading {
+    font-family: monospace;
+}
